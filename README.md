@@ -18,5 +18,10 @@ Discovery → decisions → feasibility → specification → architecture → r
 - [Upstream references](docs/upstream.md)
 - [Public overview](docs/index.html)
 
+## Testing
+- [Verification guide](tests/README.md): structural checks, 16 agent-behavior scenarios, and evaluation-harness unit tests.
+- Run `python tests/validate_structure.py`, `python tests/evaluate.py validate`, and `python -m unittest discover -s tests -v`.
+- Fixture and harness checks do not establish actual agent performance; behavioral runs require separate evidence.
+
 ## Limitations
 No executable graph engine, web app, automatic AI integration or proven runtime compatibility yet. The example is illustrative, not a tested product. See [CHANGELOG](CHANGELOG.md) and [LICENSE](LICENSE).

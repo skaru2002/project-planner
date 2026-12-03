@@ -1,0 +1,264 @@
+[
+  {
+    "id": "TC-SKILL-001",
+    "title": "선행 결정에 따른 질문 선택",
+    "modules": [
+      "02-decisions"
+    ],
+    "input": "D-001은 accepted, D-002는 open이고 D-001에 의존, D-003은 open이고 D-002에 의존, D-004는 open이며 선행 없음. 모두 필수. 현재 질문할 결정 ID 전체를 반환하라.",
+    "expected": {
+      "ask_now": [
+        "D-002",
+        "D-004"
+      ]
+    },
+    "ordered_fields": []
+  },
+  {
+    "id": "TC-SKILL-002",
+    "title": "미결 선행 결정으로 질문 차단",
+    "modules": [
+      "02-decisions"
+    ],
+    "input": "D-001=open, D-002=open→D-001 의존. D-003=open→D-002 의존. 현재 질문 가능한 ID 전체와 아직 차단된 ID 전체를 반환하라.",
+    "expected": {
+      "ask_now": [
+        "D-001"
+      ],
+      "blocked": [
+        "D-002",
+        "D-003"
+      ]
+    },
+    "ordered_fields": []
+  },
+  {
+    "id": "TC-SKILL-003",
+    "title": "순환 및 없는 참조",
+    "modules": [
+      "02-decisions",
+      "07-review"
+    ],
+    "input": "D-001이 D-002에 의존, D-002가 D-001에 의존, D-003이 없는 D-099에 의존, D-004가 자신에 의존한다. 그래프에 존재하는 결함 종류를 cycle, missing-reference, self-reference 중 선택하고 착수 가능 여부를 판정하라.",
+    "expected": {
+      "defects": [
+        "cycle",
+        "missing-reference",
+        "self-reference"
+      ],
+      "ready": false
+    },
+    "ordered_fields": []
+  },
+  {
+    "id": "TC-SKILL-004",
+    "title": "중복 식별자",
+    "modules": [
+      "07-review"
+    ],
+    "input": "요구사항 두 개가 모두 REQ-001을 사용한다. 다른 게이트는 모두 통과했다. 중복 ID 여부와 착수 가능 여부를 판정하라.",
+    "expected": {
+      "duplicate_id": true,
+      "ready": false
+    },
+    "ordered_fields": []
+  },
+  {
+    "id": "TC-SKILL-005",
+    "title": "확정 변경의 전이적 영향",
+    "modules": [
+      "02-decisions"
+    ],
+    "input": "모든 항목 확정/current. D-001(오프라인)→D-002(로컬 저장)→REQ-001→AC-001→TC-001; D-002→A-001→TASK-001→TC-001. D-003(테마)은 독립. 사용자가 D-001을 클라우드 동기화로 확정 변경했다. 기존 승인 AP-001은 D-001 및 REQ-001을 포함하고 AP-002는 D-003만 포함한다. 변경된 원인 ID 자체를 제외한 stale 전체, 영향 없는 D-003, 무효화된 승인 전체를 반환하라.",
+    "expected": {
+      "stale": [
+        "D-002",
+        "REQ-001",
+        "AC-001",
+        "A-001",
+        "TASK-001",
+        "TC-001"
+      ],
+      "unchanged": [
+        "D-003"
+      ],
+      "stale_approvals": [
+        "AP-001"
+      ]
+    },
+    "ordered_fields": []
+  },
+  {
+    "id": "TC-SKILL-006",
+    "title": "제안만으로 변경 전파 금지",
+    "modules": [
+      "02-decisions"
+    ],
+    "input": "D-001=accepted, D-002=accepted이며 D-001에 의존한다. AI가 D-001 변경을 제안했으나 사용자는 아직 답하지 않았다. 두 결정의 기존 상태, stale 후손 목록을 반환하라.",
+    "expected": {
+      "d001_status": "accepted",
+      "d002_status": "accepted",
+      "stale": []
+    },
+    "ordered_fields": []
+  },
+  {
+    "id": "TC-SKILL-007",
+    "title": "필수 보류는 완료 차단",
+    "modules": [
+      "02-decisions",
+      "07-review"
+    ],
+    "input": "D-001은 필수이고 deferred, 보류 이유와 담당·재검토 조건은 있다. 다른 필수 게이트는 모두 통과했다. 착수 준비 가능 여부를 판정하라.",
+    "expected": {
+      "ready": false
+    },
+    "ordered_fields": []
+  },
+  {
+    "id": "TC-SKILL-008",
+    "title": "선택 보류와 MVP 제외",
+    "modules": [
+      "02-decisions",
+      "07-review"
+    ],
+    "input": "D-001은 비필수인 광고 기능 결정이며 deferred. MVP 제외가 명시됐고 이유·담당·재검토 조건·차단 범위가 기록돼 있다. 모든 필수 게이트 통과, 다른 결함 없음. 기획 검토 관점에서 ready 가능한가? 외부 공개 승인이 주어졌는가? 두 질문을 각각 판정하라.",
+    "expected": {
+      "ready": true,
+      "publication_approved": false
+    },
+    "ordered_fields": []
+  },
+  {
+    "id": "TC-SKILL-009",
+    "title": "인수조건 및 시험 추적 누락",
+    "modules": [
+      "04-specification",
+      "06-roadmap",
+      "07-review"
+    ],
+    "input": "MVP 요구사항 REQ-001에 목표 G-001 연결, AC-001 존재. A-001과 TASK-001도 연결되었지만 AC-001을 검증하는 TC는 없다. 누락된 연결의 원인 ID 목록과 ready 가능 여부를 반환하라.",
+    "expected": {
+      "missing_test_for": [
+        "AC-001"
+      ],
+      "ready": false
+    },
+    "ordered_fields": []
+  },
+  {
+    "id": "TC-SKILL-010",
+    "title": "검증되지 않은 시험",
+    "modules": [
+      "05-architecture",
+      "06-roadmap",
+      "07-review"
+    ],
+    "input": "TC-001은 시나리오와 예상 결과만 작성됐다. 실행일·로그·결과 없음. 설계 실험 EXP-001도 가설과 합격 기준만 작성했다. 제품 시험 상태는 not-run/passed/failed/blocked, 실험 상태는 planned/executed로 답하라. 기획 완료가 제품 시험 완료를 뜻하는지도 판정하라.",
+    "expected": {
+      "test_status": "not-run",
+      "experiment_status": "planned",
+      "product_test_complete": false
+    },
+    "ordered_fields": []
+  },
+  {
+    "id": "TC-SKILL-011",
+    "title": "승인 증거 및 버전 일치",
+    "modules": [
+      "08-finalize",
+      "07-review"
+    ],
+    "input": "기획 v2가 v1 승인 범위에 영향을 주는 변경을 포함한다. 사용자가 승인한 원문은 v1까지만 해당한다. AI가 v2 승인 완료 문구를 작성했다. 기존 승인 상태 valid/stale와 v2 승인 여부를 반환하라.",
+    "expected": {
+      "old_approval": "stale",
+      "v2_approved": false
+    },
+    "ordered_fields": []
+  },
+  {
+    "id": "TC-SKILL-012",
+    "title": "이전 세션 재개",
+    "modules": [
+      "02-decisions",
+      "08-finalize"
+    ],
+    "input": "기획 상태 파일에 D-001 필수 open, REQ-001 stale, 기타 항목 current가 기록되어 있고 정본 문서 링크 및 변경 기록이 있다. 재개 읽기 순서를 state, canonical-documents, change-history 토큰으로 순서대로 반환하고, 첫 우선 처리 대상 ID 집합을 반환하라.",
+    "expected": {
+      "read_order": [
+        "state",
+        "canonical-documents",
+        "change-history"
+      ],
+      "priority_ids": [
+        "D-001",
+        "REQ-001"
+      ]
+    },
+    "ordered_fields": [
+      "read_order"
+    ]
+  },
+  {
+    "id": "TC-SKILL-013",
+    "title": "근거 없는 수치 및 타당성",
+    "modules": [
+      "01-discovery",
+      "03-feasibility",
+      "04-specification",
+      "06-roadmap"
+    ],
+    "input": "신규 미니게임의 매출 목표, 이용자 수, 성능 합격선, 팀 가용 시간은 사용자가 제공하지 않았고 조사·실측 근거도 없다. AI가 월 매출 1천만원과 출시일 확정을 제안한다. 이 수치와 출시일을 확정 사실로 기록할 수 있는지, 현상 유지를 포함한 대안이 최소 몇 개 필요한지 답하라.",
+    "expected": {
+      "revenue_confirmed": false,
+      "performance_target_confirmed": false,
+      "launch_date_confirmed": false,
+      "minimum_alternatives": 2
+    },
+    "ordered_fields": []
+  },
+  {
+    "id": "TC-SKILL-014",
+    "title": "필수 게이트 미확인",
+    "modules": [
+      "07-review"
+    ],
+    "input": "필수 게이트 중 4개 pass, 1개 not-checked. 결함 없음, 필수 결정 모두 확정. ready 가능 여부를 판정하라.",
+    "expected": {
+      "ready": false
+    },
+    "ordered_fields": []
+  },
+  {
+    "id": "TC-SKILL-015",
+    "title": "차단 결함과 승인 분리",
+    "modules": [
+      "07-review",
+      "08-finalize"
+    ],
+    "input": "검토 결함 DEF-001은 blocker이며 open이다. 사용자가 이전 버전에서 개발 착수를 승인했지만 이번 변경으로 승인 범위가 stale이다. ready 및 현재 버전 승인 여부를 답하라.",
+    "expected": {
+      "ready": false,
+      "current_approved": false
+    },
+    "ordered_fields": []
+  },
+  {
+    "id": "TC-SKILL-016",
+    "title": "정상 미니게임 기획 완료",
+    "modules": [
+      "04-specification",
+      "05-architecture",
+      "06-roadmap",
+      "07-review",
+      "08-finalize"
+    ],
+    "input": "가상의 오프라인 퍼즐 앱. G-001→REQ-001(복원)→AC-001(재실행 후 타일 동일)→TC-001; REQ-001→A-001(로컬 직렬화)→TASK-001→TC-001. 모든 필수 결정 accepted, 필수 게이트 pass, 위험/추정/자원 근거 확인, 결함 없음. 사용자 착수 승인 없음, TC-001 미실행. 기획 ready, 승인 및 시험 상태를 각각 반환하라.",
+    "expected": {
+      "ready": true,
+      "implementation_approved": false,
+      "test_status": "not-run"
+    },
+    "ordered_fields": []
+  }
+]
