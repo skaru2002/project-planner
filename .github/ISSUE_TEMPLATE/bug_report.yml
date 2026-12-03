@@ -1,0 +1,14 @@
+name: Bug report
+description: Report a workflow defect
+title: '[Bug] '
+body:
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps and observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior

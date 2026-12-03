@@ -1,0 +1,10 @@
+name: Feature request
+description: Propose a planning improvement
+title: '[Feature] '
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and proposed improvement
+    validations:
+      required: true

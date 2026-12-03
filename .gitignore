@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+private/
+.scratch/
+*.db
+*.sqlite*
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
